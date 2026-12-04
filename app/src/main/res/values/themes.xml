@@ -1,0 +1,11 @@
+<resources>
+    <!-- Tema sem barra de título, com o fundo escuro do jogo -->
+    <style name="Theme.Cubix" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/bola</item>
+        <item name="colorPrimaryDark">@color/fundo</item>
+        <item name="colorAccent">@color/bloco_alto</item>
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:statusBarColor">@color/fundo</item>
+        <item name="android:navigationBarColor">@color/fundo</item>
+    </style>
+</resources>

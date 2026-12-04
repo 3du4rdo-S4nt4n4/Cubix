@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Cubix</string>
+    <string name="menu_titulo">CUBIX</string>
+    <string name="menu_subtitulo">Incline o celular para desviar dos blocos. Toque na tela para pular. Não caia!</string>
+    <string name="btn_jogar">Começar</string>
+</resources>

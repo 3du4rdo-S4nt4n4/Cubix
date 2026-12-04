@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta do Cubix -->
+    <color name="fundo">#1B1B2F</color>
+    <color name="pista">#2E2E4A</color>
+    <color name="bloco_alto">#F5C842</color>
+    <color name="bloco_alto_lateral">#C99A1E</color>
+    <color name="bloco_baixo">#FFB37A</color>
+    <color name="bloco_baixo_lateral">#D9844A</color>
+    <color name="bola">#378ADD</color>
+    <color name="texto">#FFFFFF</color>
+    <color name="texto_suave">#B4B2C9</color>
+</resources>
