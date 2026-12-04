@@ -5,13 +5,20 @@ import android.graphics.Paint;
 
 /**
  * A bola controlada pelo jogador.
- * Guarda a posição (x, y), o raio e os pincéis (Paint) usados para desenhá-la.
+ * Guarda a posição (x, y), o raio, o estado do pulo
+ * e os pincéis (Paint) usados para desenhá-la.
  */
 public class Bola {
+
+    // Quanto tempo a bola fica no ar em cada pulo (em segundos)
+    private static final float DURACAO_PULO = 0.6f;
 
     private float x;
     private float y;
     private final float raio;
+
+    // Tempo desde o início do pulo. Menor que zero = bola no chão.
+    private volatile float tempoNoAr = -1f;
 
     private final Paint paintCorpo = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBorda = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -33,17 +40,58 @@ public class Bola {
         paintBrilho.setAlpha(170); // um pouco transparente
 
         paintSombra.setColor(0xFF000000);
-        paintSombra.setAlpha(90);
     }
 
+    // ---------- Pulo ----------
+
+    // Só pula se estiver no chão (não dá para pular no ar)
+    public void pular() {
+        if (!estaNoAr()) {
+            tempoNoAr = 0f;
+        }
+    }
+
+    public boolean estaNoAr() {
+        return tempoNoAr >= 0f;
+    }
+
+    // Altura do pulo de 0 (chão) até 1 (ponto mais alto), em forma de arco
+    public float getAlturaPulo() {
+        if (!estaNoAr()) {
+            return 0f;
+        }
+        return (float) Math.sin(Math.PI * tempoNoAr / DURACAO_PULO);
+    }
+
+    // Avança o tempo do pulo. dt = segundos desde o quadro anterior.
+    public void atualizar(double dt) {
+        if (estaNoAr()) {
+            tempoNoAr += (float) dt;
+            if (tempoNoAr >= DURACAO_PULO) {
+                tempoNoAr = -1f; // voltou ao chão
+            }
+        }
+    }
+
+    // ---------- Desenho ----------
     public void desenhar(Canvas canvas) {
-        // sombra no chão, embaixo da bola
-        canvas.drawOval(x - raio, y + raio * 0.55f, x + raio, y + raio * 1.15f, paintSombra);
-        // corpo e contorno
-        canvas.drawCircle(x, y, raio, paintCorpo);
-        canvas.drawCircle(x, y, raio, paintBorda);
+        float altura = getAlturaPulo();
+
+        // A sombra fica no chão e diminui enquanto a bola sobe
+        float tamanhoSombra = raio * (1f - 0.35f * altura);
+        paintSombra.setAlpha((int) (90 * (1f - 0.5f * altura)));
+        canvas.drawOval(x - tamanhoSombra, y + raio * 0.55f,
+                x + tamanhoSombra, y + raio * 0.55f + tamanhoSombra * 0.6f, paintSombra);
+
+        // No ar, a bola fica maior e um pouco mais para cima: parece que está pulando
+        float raioDesenho = raio * (1f + 0.4f * altura);
+        float yDesenho = y - raio * 0.9f * altura;
+
+        canvas.drawCircle(x, yDesenho, raioDesenho, paintCorpo);
+        canvas.drawCircle(x, yDesenho, raioDesenho, paintBorda);
         // brilho pequeno no canto de cima, para parecer uma esfera
-        canvas.drawCircle(x - raio * 0.35f, y - raio * 0.35f, raio * 0.28f, paintBrilho);
+        canvas.drawCircle(x - raioDesenho * 0.35f, yDesenho - raioDesenho * 0.35f,
+                raioDesenho * 0.28f, paintBrilho);
     }
 
     public float getX() { return x; }

@@ -5,6 +5,8 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
@@ -32,6 +34,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     // ---------- Elementos do jogo ----------
     private Bola bola;
+    private float velocidadeBola;
+
+    // ---------- Controles ----------
+    // Inclinação do celular, de -1 a 1 (vem do acelerômetro, pela GameActivity)
+    private volatile float inclinacaoX;
+    private volatile float inclinacaoY;
+    // Setas do teclado (para jogar no emulador).
+    // Cada vez que uma seta é apertada, a bola ganha um "passo" para andar
+    // (uma coluna). Segurando a seta, os passos se somam e a bola continua andando.
+    // Isso funciona bem mesmo com o emulador mandando as teclas de forma irregular.
+    private float passoTeclado;          // tamanho de cada passo, em pixels
+    private volatile float faltaAndarX, faltaAndarY; // quanto a bola ainda precisa andar pelas setas
 
     // ---------- Pincéis (Paint) ----------
     private final Paint paintPista = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -67,6 +81,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paintFaixa.setStrokeWidth(larguraColuna * 0.06f);
         velocidadeChao = h * 0.25f; // o chão percorre 1/4 da tela por segundo
 
+        velocidadeBola = pista.width() * 0.9f; // atravessa a pista em pouco mais de 1 segundo
+        passoTeclado = larguraColuna;
+
         // a bola começa no meio da pista, perto da borda de baixo
         float raio = larguraColuna * 0.32f;
         bola = new Bola(pista.centerX(), pista.bottom - larguraColuna * 1.5f, raio,
@@ -84,6 +101,90 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (deslocamentoChao >= larguraColuna) {
             deslocamentoChao -= larguraColuna; // volta para não crescer para sempre
         }
+
+        moverBola(dt);
+        bola.atualizar(dt); // avança o pulo
+    }
+
+    // Move a bola conforme o teclado (se ainda houver passos para andar) ou a inclinação
+    private void moverBola(double dt) {
+        float dx;
+        float dy;
+        float maximoNoQuadro = (float) (velocidadeBola * dt); // o máximo que a bola anda neste quadro
+
+        if (faltaAndarX != 0 || faltaAndarY != 0) {
+            // anda um pedaço do que falta, sem passar da velocidade máxima
+            dx = limitar(faltaAndarX, maximoNoQuadro);
+            dy = limitar(faltaAndarY, maximoNoQuadro);
+            faltaAndarX -= dx;
+            faltaAndarY -= dy;
+        } else {
+            dx = inclinacaoX * maximoNoQuadro;
+            dy = inclinacaoY * maximoNoQuadro;
+        }
+
+        float novoX = bola.getX() + dx;
+        float novoY = bola.getY() + dy;
+
+        // As laterais da pista são paredes: a bola não sai por elas
+        float r = bola.getRaio();
+        novoX = Math.max(pista.left + r, Math.min(pista.right - r, novoX));
+        // Sozinha, a bola também não passa do topo nem da borda de baixo.
+        // (Só um bloco vai conseguir empurrá-la para fora, no próximo commit.)
+        novoY = Math.max(pista.top + r, Math.min(pista.bottom - r, novoY));
+
+        // se bateu na parede, esquece o resto do passo nessa direção
+        if (novoX != bola.getX() + dx) faltaAndarX = 0;
+        if (novoY != bola.getY() + dy) faltaAndarY = 0;
+
+        bola.setX(novoX);
+        bola.setY(novoY);
+    }
+
+    // Devolve o valor, mas no máximo "limite" para mais ou para menos
+    private static float limitar(float valor, float limite) {
+        return Math.max(-limite, Math.min(limite, valor));
+    }
+
+    // ---------- Entradas (chamadas pela GameActivity e pelo toque) ----------
+
+    public void setInclinacao(float x, float y) {
+        inclinacaoX = x;
+        inclinacaoY = y;
+    }
+
+    // Soma um passo na direção da seta. O limite de 2 passos evita que a bola
+    // continue andando muito tempo depois que o jogador soltou a tecla.
+    private void darPasso(float x, float y) {
+        faltaAndarX = limitar(faltaAndarX + x * passoTeclado, passoTeclado * 2);
+        faltaAndarY = limitar(faltaAndarY + y * passoTeclado, passoTeclado * 2);
+    }
+
+    // Recebe uma tecla apertada ou solta. Devolve true se for uma tecla do jogo.
+    // As setas só fazem algo quando são apertadas (soltar não muda nada).
+    public boolean tecla(int keyCode, boolean apertada) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:  if (apertada) darPasso(-1, 0); return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: if (apertada) darPasso(1, 0);  return true;
+            case KeyEvent.KEYCODE_DPAD_UP:    if (apertada) darPasso(0, -1); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:  if (apertada) darPasso(0, 1);  return true;
+            case KeyEvent.KEYCODE_SPACE:
+                if (apertada && bola != null) {
+                    bola.pular();
+                }
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // Tocar na tela faz a bola pular
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && bola != null) {
+            bola.pular();
+        }
+        return true; // consumimos o toque
     }
 
     // ---------- Desenho (chamado a cada quadro pela thread) ----------
