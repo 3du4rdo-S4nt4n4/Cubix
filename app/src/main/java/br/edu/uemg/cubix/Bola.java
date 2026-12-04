@@ -20,6 +20,9 @@ public class Bola {
     // Tempo desde o início do pulo. Menor que zero = bola no chão.
     private volatile float tempoNoAr = -1f;
 
+    // Tamanho da bola: 1 = normal. Diminui quando ela cai no abismo.
+    private float escala = 1f;
+
     private final Paint paintCorpo = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBorda = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBrilho = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -77,6 +80,14 @@ public class Bola {
     public void desenhar(Canvas canvas) {
         float altura = getAlturaPulo();
 
+        if (escala < 1f) {
+            // caindo no abismo: só a bola, cada vez menor (sem sombra)
+            float r = raio * escala;
+            canvas.drawCircle(x, y, r, paintCorpo);
+            canvas.drawCircle(x, y, r, paintBorda);
+            return;
+        }
+
         // A sombra fica no chão e diminui enquanto a bola sobe
         float tamanhoSombra = raio * (1f - 0.35f * altura);
         paintSombra.setAlpha((int) (90 * (1f - 0.5f * altura)));
@@ -100,4 +111,5 @@ public class Bola {
 
     public void setX(float x) { this.x = x; }
     public void setY(float y) { this.y = y; }
+    public void setEscala(float escala) { this.escala = escala; }
 }

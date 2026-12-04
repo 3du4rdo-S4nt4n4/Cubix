@@ -3,4 +3,15 @@
     <string name="menu_titulo">CUBIX</string>
     <string name="menu_subtitulo">Incline o celular para desviar dos blocos. Toque na tela para pular. Não caia!</string>
     <string name="btn_jogar">Começar</string>
+
+    <!-- Placar do jogo -->
+    <string name="hud_fase">Fase %1$d</string>
+    <string name="hud_wave">Wave %1$d / %2$d</string>
+    <string name="hud_pontos">%1$d pts</string>
+    <string name="aviso_fase">FASE %1$d!</string>
+
+    <!-- Fim de jogo -->
+    <string name="fim_titulo">Você caiu!</string>
+    <string name="fim_resumo">%1$d pontos · fase %2$d</string>
+    <string name="fim_toque">Toque para jogar de novo</string>
 </resources>
