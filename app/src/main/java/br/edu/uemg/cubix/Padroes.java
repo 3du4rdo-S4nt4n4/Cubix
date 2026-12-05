@@ -32,6 +32,10 @@ public final class Padroes {
             {"...AA", "BBB.."},
             {".AA..", "AA..."},
             {"A.B.A"},
+            {"BAAAB"},
+            {"B.AAA"},
+            {"BB.AA"},
+            {"AA.AA", "B...B"},
     };
 
     // Fase 3: duas fileiras seguidas e menos espaço
@@ -41,6 +45,11 @@ public final class Padroes {
             {"AA.AA", ".....", "BBBBB"},
             {"A.AAA", "A.AAA"},
             {".AA..", ".AA.."},
+            {"BAAAB", ".....", "AA.AA"},
+            {"AABBB", ".....", "BBBAA"},
+            {"BBBBB", ".....", "BBBBB"},
+            {"B.A.B", "A...A"},
+            {"...AA", ".....", "..A..", ".....", "AA..."},
     };
 
     private Padroes() {
@@ -49,6 +58,8 @@ public final class Padroes {
 
     // Sorteia um padrão. Os padrões se acumulam: na fase 2 vale fase 1 + fase 2,
     // e da fase 3 em diante valem todos.
+    // Metade das vezes o padrão vem espelhado (esquerda <-> direita),
+    // assim fica mais difícil decorar.
     public static String[] sortear(int fase, Random random) {
         List<String[]> disponiveis = new ArrayList<>();
         adicionar(disponiveis, FASE_1);
@@ -58,7 +69,20 @@ public final class Padroes {
         if (fase >= 3) {
             adicionar(disponiveis, FASE_3);
         }
-        return disponiveis.get(random.nextInt(disponiveis.size()));
+        String[] padrao = disponiveis.get(random.nextInt(disponiveis.size()));
+        if (random.nextBoolean()) {
+            padrao = espelhar(padrao);
+        }
+        return padrao;
+    }
+
+    // Inverte cada linha: "AAA.B" vira "B.AAA"
+    private static String[] espelhar(String[] padrao) {
+        String[] espelhado = new String[padrao.length];
+        for (int i = 0; i < padrao.length; i++) {
+            espelhado[i] = new StringBuilder(padrao[i]).reverse().toString();
+        }
+        return espelhado;
     }
 
     private static void adicionar(List<String[]> lista, String[][] padroes) {

@@ -70,6 +70,14 @@ A depuração USB deixa o computador instalar o jogo no celular pelo cabo.
 
 > Os nomes dos menus podem mudar um pouco dependendo da marca do celular.
 
+### Rodando no emulador
+
+Para o jogo não travar e o teclado funcionar direito, abra o emulador em uma janela separada (e não dentro do Android Studio):
+
+1. No Android Studio, vá em **File → Settings → Tools → Emulator**.
+2. Desmarque a opção **Launch in the Running Devices tool window**.
+3. Clique em **OK**, feche o emulador (se estiver aberto) e clique em **▶ Run** de novo.
+
 ### Controles
 
 |Celular|   Mover a bola: Inclinar o celular

@@ -38,10 +38,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private float deslocamentoChao; // quanto as faixas do chão já desceram
     private float velocidadeChao;   // em pixels por segundo (os blocos andam junto com o chão)
     private float velocidadeBase;   // velocidade do chão na fase 1
+    // Até 1,6 vez a velocidade da fase 1, o jogo acelera 5% por fase.
+    // Depois disso acelera só 2% por fase, até o limite de 2 vezes.
+    private static final float VELOCIDADE_ACELERACAO_LENTA = 1.6f;
+    private static final float VELOCIDADE_MAXIMA = 2.0f;
 
     // ---------- Elementos do jogo ----------
     private Bola bola;
     private float velocidadeBola;
+    private float velocidadeBolaBase; // velocidade da bola na fase 1
 
     // ---------- Blocos ----------
     private final List<Onda> ondas = new ArrayList<>();
@@ -137,7 +142,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         // na fase 1, o chão (e os blocos) atravessam a pista em uns 3 segundos
         velocidadeBase = pista.height() * 0.35f;
 
-        velocidadeBola = pista.width() * 0.9f; // atravessa a pista em pouco mais de 1 segundo
+        velocidadeBolaBase = pista.width() * 0.9f; // atravessa a pista em pouco mais de 1 segundo
 
         // tamanhos dos textos, proporcionais à largura da tela
         paintTexto.setTextSize(w * 0.045f);
@@ -157,6 +162,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         estado = JOGANDO;
         tempoQueda = 0f;
         velocidadeChao = velocidadeBase;
+        velocidadeBola = velocidadeBolaBase;
         distanciaAteProximaOnda = larguraColuna * 2; // um respiro antes da primeira onda
         tempoAvisoFase = 1.5f;
 
@@ -267,12 +273,26 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         return ONDAS_POR_FASE[Math.min(fase, ONDAS_POR_FASE.length) - 1];
     }
 
-    // Fases 2 e 3: +20% de velocidade. Depois da 3: +10% a cada 25 ondas.
+    // Fases 2 e 3: +20% de velocidade. Depois da 3: +5% por fase até 1,6 vez
+    // a velocidade da fase 1, e daí em diante +2% por fase, até 2 vezes.
+    // A bola acelera junto com o chão: assim sempre dá tempo de desviar.
     private void proximaFase() {
         fase++;
         ondasNaFase = 0;
         tempoAvisoFase = 1.5f;
-        velocidadeChao *= (fase <= 3) ? 1.2f : 1.1f;
+
+        float aumento;
+        if (fase <= 3) {
+            aumento = 1.2f;
+        } else if (velocidadeChao < velocidadeBase * VELOCIDADE_ACELERACAO_LENTA) {
+            aumento = 1.05f;
+        } else {
+            aumento = 1.02f;
+        }
+        float novaVelocidade = Math.min(velocidadeChao * aumento, velocidadeBase * VELOCIDADE_MAXIMA);
+        float fator = novaVelocidade / velocidadeChao;
+        velocidadeChao = novaVelocidade;
+        velocidadeBola *= fator;
     }
 
     // ---------- Colisão ----------
