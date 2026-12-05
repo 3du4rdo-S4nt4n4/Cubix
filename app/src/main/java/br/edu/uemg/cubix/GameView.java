@@ -27,6 +27,13 @@ import java.util.Random;
  */
 public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
+    // Quem quiser saber quando o jogo acabou (a GameActivity) implementa esta interface
+    public interface AoTerminarListener {
+        void aoTerminar(int pontos, int fase);
+    }
+
+    private volatile AoTerminarListener aoTerminarListener;
+
     // ---------- Thread do jogo ----------
     private GameThread gameThread;
 
@@ -72,13 +79,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     // ---------- Estado do jogo ----------
     private static final int JOGANDO = 0;
     private static final int CAINDO = 1; // a bola está caindo no abismo
-    private static final int FIM = 2;    // esperando o toque para jogar de novo
+    private static final int FIM = 2;    // a bola terminou de cair: o jogo acabou
     private static final float DURACAO_QUEDA = 0.6f;
     private volatile int estado;
     private float tempoQueda;
-    // O toque acontece na thread da interface, mas quem reinicia é a thread do jogo
-    // (assim as duas nunca mexem na lista de ondas ao mesmo tempo)
-    private volatile boolean pedidoReiniciar;
 
     // ---------- Controles ----------
     // Inclinação do celular, de -1 a 1 (vem do acelerômetro, pela GameActivity)
@@ -106,7 +110,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint paintTextoSuave = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintDestaque = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintAviso = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint paintCobertura = new Paint();
     private final int corFundo;
 
     public GameView(Context context, AttributeSet attrs) {
@@ -133,7 +136,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paintAviso.setColor(context.getColor(R.color.bloco_alto));
         paintAviso.setTypeface(Typeface.DEFAULT_BOLD);
         paintAviso.setTextAlign(Paint.Align.CENTER);
-        paintCobertura.setColor(context.getColor(R.color.cobertura));
     }
 
     // Chamado quando a View descobre o tamanho dela na tela.
@@ -192,16 +194,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private void atualizar(double dt) {
         if (bola == null) return; // a tela ainda não tem tamanho
 
-        if (pedidoReiniciar) {
-            pedidoReiniciar = false;
-            reiniciar();
-        }
         if (tempoAvisoFase > 0) {
             tempoAvisoFase -= (float) dt;
         }
 
         if (estado == FIM) {
-            return; // jogo parado, esperando o toque
+            return; // o jogo acabou: a GameActivity já está abrindo a tela de Game Over
         }
         if (estado == CAINDO) {
             atualizarQueda(dt);
@@ -235,6 +233,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         bola.setEscala(Math.max(0f, 1f - tempoQueda / DURACAO_QUEDA));
         if (tempoQueda >= DURACAO_QUEDA) {
             estado = FIM;
+            // Avisa a GameActivity. Atenção: isto roda na thread do jogo!
+            AoTerminarListener listener = aoTerminarListener;
+            if (listener != null) {
+                listener.aoTerminar(pontos, fase);
+            }
         }
     }
 
@@ -358,6 +361,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         } else {
             vibrador.vibrate(milissegundos);
         }
+    }
+
+    public void setAoTerminarListener(AoTerminarListener listener) {
+        aoTerminarListener = listener;
     }
 
     // Libera os sons da memória. Chamado pela GameActivity quando a tela é fechada.
@@ -490,12 +497,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         return true; // consumimos o toque
     }
 
-    // Toque (ou barra de espaço): pula durante o jogo, ou recomeça depois de cair
+    // Toque (ou barra de espaço): faz a bola pular
     private void tocou() {
         if (bola == null) return;
-        if (estado == FIM) {
-            pedidoReiniciar = true;
-        } else if (estado == JOGANDO) {
+        if (estado == JOGANDO) {
             if (bola.pular()) {
                 sons.pulo();
             }
@@ -546,9 +551,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (estado == JOGANDO && tempoAvisoFase > 0) {
             desenharAvisoFase(canvas);
         }
-        if (estado == FIM) {
-            desenharFim(canvas);
-        }
     }
 
     // Placar no topo: fase, ondas da fase, pontos e barra de progresso
@@ -583,23 +585,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         canvas.drawText(getContext().getString(R.string.aviso_fase, fase),
                 pista.centerX(), pista.top + pista.height() * 0.35f, paintAviso);
         paintAviso.setAlpha(255);
-    }
-
-    // Tela escura por cima do jogo, com o resultado
-    private void desenharFim(Canvas canvas) {
-        canvas.drawRect(0, 0, larguraTela, alturaTela, paintCobertura);
-        float centroX = larguraTela / 2f;
-        float y = alturaTela * 0.42f;
-
-        canvas.drawText(getContext().getString(R.string.fim_titulo), centroX, y, paintAviso);
-
-        paintTexto.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(getContext().getString(R.string.fim_resumo, pontos, fase),
-                centroX, y + larguraTela * 0.12f, paintTexto);
-
-        paintTextoSuave.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(getContext().getString(R.string.fim_toque),
-                centroX, y + larguraTela * 0.22f, paintTextoSuave);
     }
 
     // ---------- SurfaceHolder.Callback ----------

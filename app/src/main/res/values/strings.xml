@@ -12,6 +12,8 @@
 
     <!-- Fim de jogo -->
     <string name="fim_titulo">Você caiu!</string>
-    <string name="fim_resumo">%1$d pontos · fase %2$d</string>
-    <string name="fim_toque">Toque para jogar de novo</string>
+    <string name="fim_pontos">pontos</string>
+    <string name="fim_fase">Você chegou na fase %1$d</string>
+    <string name="btn_jogar_novamente">Jogar de novo</string>
+    <string name="btn_menu">Menu</string>
 </resources>

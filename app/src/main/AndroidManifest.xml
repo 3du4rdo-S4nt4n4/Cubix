@@ -27,6 +27,12 @@
             android:name=".GameActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <!-- Tela de fim de jogo -->
+        <activity
+            android:name=".GameOverActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>

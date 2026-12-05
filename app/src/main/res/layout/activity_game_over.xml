@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fundo"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <TextView
+        android:id="@+id/txtTitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/fim_titulo"
+        android:textColor="@color/bloco_alto"
+        android:textSize="40sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtPontos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:textColor="@color/texto"
+        android:textSize="80sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtRotuloPontos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/fim_pontos"
+        android:textColor="@color/texto_suave"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/txtFase"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="@color/texto_suave"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/btnJogarNovamente"
+        android:layout_width="220dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:backgroundTint="@color/bloco_alto"
+        android:text="@string/btn_jogar_novamente"
+        android:textColor="@color/fundo"
+        android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/btnMenu"
+        android:layout_width="220dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/pista"
+        android:text="@string/btn_menu"
+        android:textColor="@color/texto"
+        android:textSize="18sp" />
+
+</LinearLayout>

@@ -1,5 +1,6 @@
 package br.edu.uemg.cubix;
 
+import android.content.Intent;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -49,6 +50,17 @@ public class GameActivity extends AppCompatActivity implements SensorEventListen
 
         // Os botões de volume do celular passam a controlar o som do jogo
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
+
+        // Quando a bola cair, abre a tela de Game Over levando os pontos e a fase.
+        // O aviso vem da thread do jogo, e só a thread da interface pode abrir telas:
+        // por isso o runOnUiThread.
+        gameView.setAoTerminarListener((pontos, fase) -> runOnUiThread(() -> {
+            Intent intent = new Intent(GameActivity.this, GameOverActivity.class);
+            intent.putExtra(GameOverActivity.EXTRA_PONTOS, pontos);
+            intent.putExtra(GameOverActivity.EXTRA_FASE, fase);
+            startActivity(intent);
+            finish(); // fecha a tela do jogo: o "voltar" do Game Over leva ao menu
+        }));
 
         // Pega o serviço de sensores do Android e, dele, o acelerômetro
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
