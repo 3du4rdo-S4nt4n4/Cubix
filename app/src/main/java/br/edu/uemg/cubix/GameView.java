@@ -5,6 +5,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -42,6 +45,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     // Depois disso acelera só 2% por fase, até o limite de 2 vezes.
     private static final float VELOCIDADE_ACELERACAO_LENTA = 1.6f;
     private static final float VELOCIDADE_MAXIMA = 2.0f;
+
+    // ---------- Som e vibração ----------
+    private final Sons sons;
+    private final Vibrator vibrador;
+    private boolean encostandoAntes; // a bola já estava encostada em um bloco no quadro anterior?
 
     // ---------- Elementos do jogo ----------
     private Bola bola;
@@ -107,6 +115,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         // Avisa que esta classe quer saber quando a superfície for criada/destruída
         getHolder().addCallback(this);
 
+        sons = new Sons(context);
+        vibrador = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+
         corFundo = context.getColor(R.color.fundo);
         paintPista.setColor(context.getColor(R.color.pista));
         paintFaixa.setColor(context.getColor(R.color.faixa_chao));
@@ -161,6 +172,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         pontos = 0;
         estado = JOGANDO;
         tempoQueda = 0f;
+        encostandoAntes = false;
         velocidadeChao = velocidadeBase;
         velocidadeBola = velocidadeBolaBase;
         distanciaAteProximaOnda = larguraColuna * 2; // um respiro antes da primeira onda
@@ -212,6 +224,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (bola.getY() > pista.bottom) {
             estado = CAINDO;
             tempoQueda = 0f;
+            sons.queda();
+            vibrar(400);
         }
     }
 
@@ -264,6 +278,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 ondasNaFase++;
                 if (ondasNaFase >= ondasParaPassar()) {
                     proximaFase();
+                    sons.fase();
+                } else {
+                    sons.ponto();
                 }
             }
         }
@@ -301,6 +318,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     // No ar, a bola passa por cima dos blocos baixos (e ganha 1 ponto extra).
     private void resolverColisoes() {
         float r = bola.getRaio();
+        boolean encostando = false;
         for (Onda onda : ondas) {
             for (Bloco bloco : onda.getBlocos()) {
                 RectF area = bloco.getArea();
@@ -311,12 +329,40 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                     if (!bloco.foiPulado()) {
                         bloco.marcarPulado();
                         pontos++;
+                        sons.bonus();
                     }
                     continue;
                 }
                 empurrar(area, r);
+                encostando = true;
             }
         }
+
+        // Som e vibração só no momento da batida, e não o tempo todo
+        // enquanto o bloco continua empurrando a bola
+        if (encostando && !encostandoAntes) {
+            sons.batida();
+            vibrar(40);
+        }
+        encostandoAntes = encostando;
+    }
+
+    // Vibra o celular por alguns milissegundos.
+    // A partir do Android 8 (API 26) o jeito certo é com VibrationEffect.
+    private void vibrar(long milissegundos) {
+        if (vibrador == null || !vibrador.hasVibrator()) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrador.vibrate(VibrationEffect.createOneShot(milissegundos, VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+            vibrador.vibrate(milissegundos);
+        }
+    }
+
+    // Libera os sons da memória. Chamado pela GameActivity quando a tela é fechada.
+    public void liberarRecursos() {
+        sons.liberar();
     }
 
     // A bola (círculo) encosta no bloco (retângulo)?
@@ -450,7 +496,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (estado == FIM) {
             pedidoReiniciar = true;
         } else if (estado == JOGANDO) {
-            bola.pular();
+            if (bola.pular()) {
+                sons.pulo();
+            }
         }
     }
 

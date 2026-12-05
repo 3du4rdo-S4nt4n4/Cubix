@@ -4,6 +4,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -46,6 +47,9 @@ public class GameActivity extends AppCompatActivity implements SensorEventListen
 
         gameView = findViewById(R.id.gameView);
 
+        // Os botões de volume do celular passam a controlar o som do jogo
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+
         // Pega o serviço de sensores do Android e, dele, o acelerômetro
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         acelerometro = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
@@ -66,6 +70,13 @@ public class GameActivity extends AppCompatActivity implements SensorEventListen
     protected void onPause() {
         super.onPause();
         sensorManager.unregisterListener(this);
+    }
+
+    // A tela do jogo vai ser destruída: libera os sons da memória
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        gameView.liberarRecursos();
     }
 
     // Chamado a cada nova leitura do acelerômetro

@@ -47,11 +47,14 @@ public class Bola {
 
     // ---------- Pulo ----------
 
-    // Só pula se estiver no chão (não dá para pular no ar)
-    public void pular() {
-        if (!estaNoAr()) {
-            tempoNoAr = 0f;
+    // Só pula se estiver no chão (não dá para pular no ar).
+    // Devolve true se o pulo começou agora.
+    public boolean pular() {
+        if (estaNoAr()) {
+            return false;
         }
+        tempoNoAr = 0f;
+        return true;
     }
 
     public boolean estaNoAr() {
