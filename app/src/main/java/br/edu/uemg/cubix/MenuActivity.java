@@ -24,5 +24,10 @@ public class MenuActivity extends AppCompatActivity {
             Intent intent = new Intent(MenuActivity.this, GameActivity.class);
             startActivity(intent);
         });
+
+        // Abre a tela do ranking
+        Button btnRanking = findViewById(R.id.btnRanking);
+        btnRanking.setOnClickListener(v ->
+                startActivity(new Intent(MenuActivity.this, RankingActivity.class)));
     }
 }

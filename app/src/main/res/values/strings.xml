@@ -16,4 +16,20 @@
     <string name="fim_fase">Você chegou na fase %1$d</string>
     <string name="btn_jogar_novamente">Jogar de novo</string>
     <string name="btn_menu">Menu</string>
+
+    <!-- Ranking -->
+    <string name="btn_ranking">Ranking</string>
+    <string name="novo_recorde">Novo recorde!</string>
+    <string name="entrou_ranking">Você entrou no ranking! Digite seu nome:</string>
+    <string name="hint_nome">Seu nome</string>
+    <string name="btn_salvar">Salvar</string>
+    <string name="erro_nome">Digite um nome</string>
+    <string name="recorde_salvo">Recorde salvo!</string>
+    <string name="ranking_titulo">Ranking</string>
+    <string name="ranking_dica">Toque e segure um recorde para excluir</string>
+    <string name="ranking_vazio">Ainda não há recordes.\nJogue uma partida!</string>
+    <string name="ranking_linha">%1$dº   %2$s   ·   %3$d pts   ·   fase %4$d</string>
+    <string name="excluir_recorde">Excluir recorde</string>
+    <string name="recorde_excluido">Recorde excluído</string>
+    <string name="btn_voltar">Voltar</string>
 </resources>

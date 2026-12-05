@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- ScrollView: se a tela for pequena (ou o teclado abrir), dá para rolar -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/fundo"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="32dp">
@@ -41,6 +47,60 @@
         android:textColor="@color/texto_suave"
         android:textSize="16sp" />
 
+    <!-- Só aparece se o jogador bateu o maior recorde -->
+    <TextView
+        android:id="@+id/txtNovoRecorde"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/novo_recorde"
+        android:textColor="@color/bloco_alto"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Só aparece se os pontos entram no top 10 -->
+    <LinearLayout
+        android:id="@+id/layoutSalvar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/entrou_ranking"
+            android:textColor="@color/texto"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/edtNome"
+            android:layout_width="220dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/bloco_alto"
+            android:hint="@string/hint_nome"
+            android:imeOptions="actionDone"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="12"
+            android:maxLines="1"
+            android:textColor="@color/texto"
+            android:textColorHint="@color/texto_suave" />
+
+        <Button
+            android:id="@+id/btnSalvar"
+            android:layout_width="220dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/bloco_baixo"
+            android:text="@string/btn_salvar"
+            android:textColor="@color/texto"
+            android:textSize="18sp" />
+    </LinearLayout>
+
     <Button
         android:id="@+id/btnJogarNovamente"
         android:layout_width="220dp"
@@ -49,6 +109,16 @@
         android:backgroundTint="@color/bloco_alto"
         android:text="@string/btn_jogar_novamente"
         android:textColor="@color/fundo"
+        android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/btnVerRanking"
+        android:layout_width="220dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/pista"
+        android:text="@string/btn_ranking"
+        android:textColor="@color/texto"
         android:textSize="18sp" />
 
     <Button
@@ -62,3 +132,4 @@
         android:textSize="18sp" />
 
 </LinearLayout>
+</ScrollView>
