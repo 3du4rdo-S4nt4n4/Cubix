@@ -11,8 +11,16 @@ Jogo para Android feito em Java para a matéria de **Programação III** do curs
 Colocar em prática o que foi ensinado em aula criando um jogo para celular.
 O jogo é inspirado no mapa *Block Dash*, do Stumble Guys, e usa recursos do próprio aparelho, como o sensor de movimento (acelerômetro), a tela de toque, o som e a vibração.
 
+## Telas
 
-
+<table>
+  <tr>
+    <td align="center"><img src="docs/prints/menu.jpg" width="200" alt="Menu inicial"><br>Menu</td>
+    <td align="center"><img src="docs/prints/jogo.jpg" width="200" alt="Jogo rodando"><br>Jogo</td>
+    <td align="center"><img src="docs/prints/game_over.jpg" width="200" alt="Fim de jogo"><br>Fim de jogo</td>
+    <td align="center"><img src="docs/prints/ranking.jpg" width="200" alt="Ranking"><br>Ranking</td>
+  </tr>
+</table>
 
 ## Como funciona o jogo
 
@@ -25,22 +33,43 @@ O jogo é inspirado no mapa *Block Dash*, do Stumble Guys, e usa recursos do pr�
 
 ### Fases
 
+| Fase | Para passar | O que muda |
+|---|---|---|
 | 1ª | 10 waves | Só blocos altos |
 | 2ª | 15 waves | Entram os blocos baixos (tem que pular) |
 | 3ª | 25 waves | Duas fileiras seguidas e menos espaço |
-| Depois | waves infinitas | A velocidade aumenta a cada 25 waves |
+| Depois | waves infinitas | A velocidade continua aumentando, mas aos poucos (até 2 vezes a da 1ª fase) |
 
 ## Funcionalidades
 
 - Controle da bola inclinando o celular (acelerômetro)
 - Pulo tocando na tela
-- Blocos gerados de forma aleatória, a partir de padrões prontos
-- Fases que ficam mais rápidas e mais difíceis
+- Blocos gerados de forma aleatória, a partir de 25 padrões prontos (que também podem vir espelhados)
+- Fases que ficam mais rápidas e mais difíceis, com a bola acelerando junto para sempre dar tempo de desviar
 - Pontuação: 1 ponto por wave e 1 ponto extra por bloco pulado
-- Sons e vibração quando a bola bate num bloco
+- Sons (pulo, batida, ponto, fase nova e queda) e vibração quando a bola bate num bloco ou cai
 - Jogo em tela cheia
-- Tela de fim de jogo com pontos e fase alcançada
-- Ranking dos recordes salvo no celular (banco de dados SQLite)
+- Tela de fim de jogo com pontos, fase alcançada e aviso de novo recorde
+- Ranking dos 10 melhores salvo no celular (banco de dados SQLite), com o nome do jogador
+- Excluir um recorde do ranking tocando e segurando nele
+
+## Recursos da aula utilizados
+
+| Recurso | Onde está no jogo |
+|---|---|
+| Activities, layouts XML e `findViewById` | Telas de menu, jogo, fim de jogo e ranking |
+| Intent explícita e `putExtra` | O jogo manda os pontos e a fase para a tela de fim de jogo |
+| `SurfaceView`, `SurfaceHolder` e thread (game loop) | `GameView`: o jogo é desenhado numa thread separada |
+| `Canvas` e `Paint` | Desenho da pista, dos blocos, da bola e do placar |
+| Animação quadro a quadro | Tudo se move de acordo com o tempo entre um quadro e outro |
+| `runOnUiThread` | A thread do jogo avisa a tela quando a bola cai |
+| Acelerômetro (`SensorManager`) | Inclinar o celular move a bola (liga no `onResume`, desliga no `onPause`) |
+| Toque na tela (`onTouchEvent`) | Pular |
+| Sons (`SoundPool`) | Efeitos sonoros do jogo |
+| Vibração (`Vibrator`) | Ao bater num bloco e ao cair |
+| Modo imersivo | Tela cheia durante o jogo |
+| SQLite (`SQLiteOpenHelper`, DAO e Model) | Ranking dos recordes: salvar, listar e excluir |
+| `ListView` e menu de contexto | Tela do ranking |
 
 ## Como executar
 
@@ -80,8 +109,10 @@ Para o jogo não travar e o teclado funcionar direito, abra o emulador em uma ja
 
 ### Controles
 
-|Celular|   Mover a bola: Inclinar o celular
-            Pular: Tocar na tela
+**Celular**
+- Mover a bola: Inclinar o celular
+- Pular: Tocar na tela
 
-|Computador|Mover a bola: Setas do teclado (← → ↑ ↓)
-            Pular: Apertar a barra de espaço.
+**Computador**
+- Mover a bola: Setas do teclado (← → ↑ ↓)
+- Pular: Apertar a barra de espaço
